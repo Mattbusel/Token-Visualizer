@@ -1,15 +1,30 @@
-# Token Visualizer
+# Token Visualizer: See what every token costs you.
 
 English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
-Free token counter. Shows what to cut from your prompt.
+**A prompt is a recurring bill. *Edit it like one.*** Prompts grow one helpful sentence at a time, and every one is billed on every call. Token Visualizer counts with OpenAI's real tokenizers, shows which lines cost the most, applies fixes and measures what they saved, and fails CI when a prompt goes over budget.
 
-Cut a support prompt from 70 to 61 tokens.
+| **14 → 8** | **70 → 61** | **Real** | **11** |
+|---|---|---|---|
+| [tokens on the demo sentence, measured, not estimated](https://github.com/Mattbusel/Token-Visualizer) | [tokens on a real support prompt](https://github.com/Mattbusel/Token-Visualizer) | [OpenAI tokenizers, not a character estimate](https://github.com/Mattbusel/Token-Visualizer) | [GitHub stars](https://github.com/Mattbusel/Token-Visualizer/stargazers) |
 
-- Counts tokens with OpenAI's real tokenizers
-- Shows which lines cost the most
-- Measures the savings, not a guess
-- Fails CI when a prompt goes over budget
+```sh
+pipx install git+https://github.com/Mattbusel/Token-Visualizer.git
+```
+
+[Browser version](https://gpt-token-counter.vercel.app) · [Windows .exe](https://gitlab.com/mattbusel/Token-Visualizer/-/releases/permalink/latest/downloads/token-visualizer-windows-x86_64.exe)
+
+**Already done.**
+
+- **Cut a support prompt from 70 to 61 tokens.** With measured savings for each fix.
+- **Real tokenizers.** Counts come from OpenAI's tokenizers, not a rule of thumb.
+- **Prompt budgets in CI.** A prompt that grows past its budget fails the build.
+
+**Where this goes.**
+
+- **Prompt cost as a code-review signal.** Built so a pull request shows what a prompt change will cost at scale.
+
+Project site: https://mattbusel.github.io/Token-Visualizer/
 
 ## Install
 
