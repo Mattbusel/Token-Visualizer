@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Docs: new project site at https://mattbusel.github.io/Token-Visualizer/ ("See what every token costs you."), with install box, linked proof numbers and structured data; new social preview card.
+
 ## [0.4.0] - 2026-09-30
 
 - Absorbs tokenviz's CI features, so one tool does both jobs. tokenviz keeps working, and its README points here.

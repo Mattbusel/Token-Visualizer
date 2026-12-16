@@ -1,182 +1,67 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>Token Visualizer: free LLM token counter for prompts</title>
-<meta name="description" content="Free LLM token counter: see how GPT-4 and GPT-4o split your prompt into tokens, which lines cost most, and what to cut, with measured savings. Windows .exe.">
-<link rel="canonical" href="https://token-visualizer-app.vercel.app/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Token Visualizer">
-<meta property="og:url" content="https://token-visualizer-app.vercel.app/">
-<meta property="og:title" content="Token Visualizer: free LLM token counter for prompts">
-<meta property="og:description" content="See how the tokenizer splits your prompt, which lines cost the most, and what to cut. The savings are measured by re-tokenizing, not guessed.">
-<meta property="og:image" content="https://token-visualizer-app.vercel.app/assets/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Token Visualizer: a sentence split into colored GPT-4o tokens, 17 tokens before and 13 after the suggested fix">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Token Visualizer: free LLM token counter for prompts">
-<meta name="twitter:description" content="See how GPT-4 and GPT-4o split your prompt into tokens and what to cut, with measured savings. Windows .exe, macOS, Linux.">
-<meta name="twitter:image" content="https://token-visualizer-app.vercel.app/assets/og-image.png">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Token Visualizer","alternateName":"token-visualizer","description":"Command-line LLM token counter that shows how OpenAI tokenizers (GPT-4, GPT-4o, GPT-3.5) split a prompt into tokens, counts tokens per line, suggests shorter phrasings and measures the savings by re-tokenizing.","url":"https://token-visualizer-app.vercel.app/","codeRepository":"https://gitlab.com/mattbusel/Token-Visualizer","programmingLanguage":"Python","license":"https://opensource.org/licenses/MIT","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","downloadUrl":"https://gitlab.com/mattbusel/Token-Visualizer/-/releases/permalink/latest/downloads/token-visualizer-windows-x86_64.exe","softwareVersion":"0.3.1","image":"https://token-visualizer-app.vercel.app/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Matthew Busel","url":"https://gitlab.com/mattbusel"}}
-</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ece5d8'/%3E%3Crect x='4' y='11' width='9' height='10' fill='%23005f87'/%3E%3Crect x='13' y='11' width='7' height='10' fill='%235f5f00'/%3E%3Crect x='20' y='11' width='8' height='10' fill='%2387005f'/%3E%3C/svg%3E">
-<style>
-:root{
-  --bg:#ece5d8;--card:#f6f1e8;--ink:#1e1b17;--mute:#6a6257;--rule:#d8cebd;--code:#e4dccd;
-  --go:#00875f;--go-ink:#fff;--t1:#005f87;--t2:#5f5f00;--t3:#87005f;--t4:#00875f;--t5:#875f00;
-  --serif:Georgia,"Iowan Old Style","Palatino Linotype",serif;
-  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme:dark){:root{
-  --bg:#151411;--card:#1d1b18;--ink:#ece6da;--mute:#a39b8e;--rule:#322e28;--code:#23211d;--go:#3fbf8c;--go-ink:#0f1a14}}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans)}
-a{color:inherit;text-underline-offset:3px}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0;gap:12px;flex-wrap:wrap}
-nav .brand{font:600 15px var(--mono);text-decoration:none}
-nav ul{display:flex;gap:18px;list-style:none;margin:0;padding:0;font-size:15px}
-nav ul a{text-decoration:none;color:var(--mute)}nav ul a:hover{color:var(--ink)}
-h1{font:400 clamp(38px,6vw,64px)/1.05 var(--serif);margin:28px 0 16px;letter-spacing:-.01em}
-.chips{display:inline-flex;flex-wrap:wrap;font:clamp(15px,2.4vw,20px)/1.9 var(--mono);color:#fff;margin:0 0 18px}
-.chips span{padding:2px 1px;white-space:pre}
-.chips span:nth-child(5n+1){background:var(--t1)}.chips span:nth-child(5n+2){background:var(--t2)}.chips span:nth-child(5n+3){background:var(--t3)}.chips span:nth-child(5n+4){background:var(--t4)}.chips span:nth-child(5n+5){background:var(--t5)}
-.lede{font-size:clamp(18px,2.2vw,21px);color:var(--mute);max-width:720px;margin:0 0 26px}
-.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px}
-.btn{display:inline-block;font:600 16px var(--sans);text-decoration:none;padding:13px 20px;border-radius:8px;border:1px solid var(--rule);background:var(--card)}
-.btn.go{background:var(--go);color:var(--go-ink);border-color:var(--go)}
-.btn.go:hover{filter:brightness(1.08)}
-.small{font-size:14.5px;color:var(--mute)}
-section{padding:40px 0;border-top:1px solid var(--rule)}
-h2{font:400 clamp(28px,3.6vw,38px)/1.15 var(--serif);margin:0 0 18px}
-h3{font:600 17px var(--sans);margin:0 0 6px}
-figure{margin:0}
-figure img{display:block;width:100%;height:auto;border-radius:10px}
-figcaption{font-size:14.5px;color:var(--mute);margin-top:8px}
-pre{background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:16px;overflow-x:auto;font:14.5px/1.55 var(--mono);margin:0 0 10px}
-code{font-family:var(--mono);font-size:.92em;background:var(--code);padding:1px 5px;border-radius:4px}
-pre code{background:none;padding:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
-.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:20px}
-ol.steps{padding-left:22px;margin:0}ol.steps li{margin-bottom:10px}
-table{border-collapse:collapse;width:100%;font-size:15.5px}
-td,th{border-top:1px solid var(--rule);padding:10px 8px;text-align:left;vertical-align:top}
-th{font-weight:600;color:var(--mute);border-top:0}
-.tablewrap{overflow-x:auto}
-footer{padding:30px 0 50px;border-top:1px solid var(--rule);font-size:14.5px;color:var(--mute)}
-</style>
-<!-- i18n -->
-<link rel="alternate" hreflang="en" href="https://token-visualizer-app.vercel.app/">
-<link rel="alternate" hreflang="zh-CN" href="https://token-visualizer-app.vercel.app/zh/">
-<link rel="alternate" hreflang="ja" href="https://token-visualizer-app.vercel.app/ja/">
-<link rel="alternate" hreflang="ko" href="https://token-visualizer-app.vercel.app/ko/">
-<link rel="alternate" hreflang="x-default" href="https://token-visualizer-app.vercel.app/">
-<meta property="og:locale" content="en_US">
-<meta property="og:locale:alternate" content="zh_CN">
-<meta property="og:locale:alternate" content="ja_JP">
-<meta property="og:locale:alternate" content="ko_KR">
-<style>.i18n-switch{display:block!important;position:relative;z-index:40;box-sizing:border-box;max-width:1200px;margin:0 auto!important;padding:6px 16px 0!important;border:0!important;background:none!important;text-align:right!important;font:13px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:normal!important;text-transform:none!important;opacity:.8}.i18n-switch a,.i18n-switch span{display:inline!important;margin:0!important;padding:0!important;font:inherit!important;color:inherit!important;background:none!important;border:0!important}.i18n-switch a{text-decoration:underline!important;text-underline-offset:2px}.i18n-switch [aria-current]{font-weight:600!important}</style>
-<!-- /i18n -->
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Visualizer: See what every token costs you.</title>
+<meta name="description" content="Free token counter that uses OpenAI&#x27;s real tokenizers, shows which lines of your prompt cost the most, measures the savings of each fix, and fails CI when a prompt goes over budget.">
+<meta name="keywords" content="token counter, tokenizer, prompt optimization, OpenAI tokens, LLM cost, prompt engineering, CI">
+<link rel="canonical" href="https://mattbusel.github.io/Token-Visualizer/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://mattbusel.github.io/Token-Visualizer/"><meta property="og:site_name" content="Token Visualizer">
+<meta property="og:title" content="Token Visualizer: See what every token costs you."><meta property="og:description" content="Real tokenizers, line-by-line cost, measured savings, and a CI gate for prompt budgets. Free.">
+<meta property="og:image" content="https://mattbusel.github.io/Token-Visualizer/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Token Visualizer: See what every token costs you."><meta name="twitter:description" content="Real tokenizers, line-by-line cost, measured savings, and a CI gate for prompt budgets. Free."><meta name="twitter:image" content="https://mattbusel.github.io/Token-Visualizer/og.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "Token Visualizer", "description": "Free token counter that uses OpenAI's real tokenizers, shows which lines of your prompt cost the most, measures the savings of each fix, and fails CI when a prompt goes over budget.", "url": "https://mattbusel.github.io/Token-Visualizer/", "codeRepository": "https://github.com/Mattbusel/Token-Visualizer", "programmingLanguage": "Python", "license": "https://opensource.org/licenses/MIT", "keywords": "token counter, tokenizer, prompt optimization, OpenAI tokens, LLM cost, prompt engineering, CI", "image": "https://mattbusel.github.io/Token-Visualizer/og.png", "author": {"@type": "Person", "name": "Matthew Busel", "url": "https://github.com/Mattbusel"}, "publisher": {"@type": "Organization", "name": "Tensorust LLC", "url": "https://tensorust.com"}}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23ffd166'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet"><style>
+:root{--bg:#0a0b0d;--bg2:#101215;--bg3:#15181c;--text:#ebe9e4;--muted:#8d929c;--faint:#5a5f69;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);--accent:#ffd166;--sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,"Cascadia Code",monospace;--serif:"Instrument Serif",Georgia,serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:var(--line2);text-underline-offset:3px}a:hover{text-decoration-color:var(--accent)}
+code{font-family:var(--mono);font-size:.86em;background:var(--bg3);padding:.1em .35em;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header.top{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(10,11,13,.86);backdrop-filter:blur(10px);z-index:10}
+header.top .wrap{display:flex;align-items:center;gap:28px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none}.brand i{width:12px;height:12px;border-radius:3px;background:var(--accent);display:inline-block}
+nav{display:flex;gap:22px;margin-left:auto;font-size:14px;color:var(--muted)}nav a{text-decoration:none}nav a:hover{color:var(--text)}
+.hero{padding:84px 0 40px}.kicker{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:18px}
+.hero h1{font:400 clamp(40px,6.4vw,74px)/1.03 var(--serif);font-style:italic;letter-spacing:-.02em;margin:0 0 22px;max-width:17ch}
+.lede{font-size:19px;color:var(--muted);max-width:62ch;margin:0 0 30px}
+.install{border:1px solid var(--line2);border-radius:12px;background:var(--bg2);padding:14px;max-width:760px}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tabs button{background:none;border:1px solid transparent;color:var(--muted);font:500 13px var(--sans);padding:5px 10px;border-radius:6px;cursor:pointer}.tabs button.on{border-color:var(--line2);color:var(--text)}
+.line{display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}.line code{background:none;padding:0;flex:1;overflow-x:auto;white-space:nowrap;font-size:14px}
+.copy{background:var(--text);color:var(--bg);border:0;border-radius:6px;font:600 13px var(--sans);padding:6px 12px;cursor:pointer}
+.then{font-size:13px;color:var(--faint);margin-top:10px}
+.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border:1px solid var(--line2);border-radius:12px;margin:34px 0 26px;overflow:hidden}
+.proof a{padding:18px 18px;text-decoration:none;border-left:1px solid var(--line)}.proof a:first-child{border-left:0}.proof a:hover{background:var(--bg2)}
+.proof b{display:block;font:400 34px/1.1 var(--serif);font-style:italic;color:var(--accent)}.proof span{font-size:13px;color:var(--muted)}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}.btn{display:inline-flex;border:1px solid var(--line2);color:var(--text);font:500 14px var(--sans);padding:10px 16px;border-radius:8px;text-decoration:none}.btn.primary{background:var(--text);color:var(--bg)}
+section.band{padding:64px 0;border-top:1px solid var(--line)}section.band h2{font:400 34px/1.15 var(--serif);font-style:italic;margin:0 0 26px}
+.manifesto p{font:400 clamp(28px,4vw,44px)/1.15 var(--serif);font-style:italic;margin:0 0 16px;max-width:24ch}.manifesto p em{color:var(--accent)}.manifesto p.small{font:17px/1.6 var(--sans);font-style:normal;color:var(--muted);max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0;border-top:1px solid var(--line)}
+.cards>div{padding:22px 22px 22px 0;border-bottom:1px solid var(--line)}.cards .n{font:500 12px var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.06em}.cards h3{font-size:17px;margin:6px 0}.cards p{margin:0;color:var(--muted);font-size:15px}
+ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:12px 0;border-bottom:1px solid var(--line);color:var(--muted)}ul.plain li b{color:var(--text)}
+.paid{border:1px solid var(--line2);border-radius:12px;padding:26px;background:var(--bg2);display:grid;grid-template-columns:1fr 1fr;gap:26px}.paid h3{margin:0 0 8px;font-size:15px}.paid p{margin:0 0 12px;color:var(--muted);font-size:15px}
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--faint);font-size:13px}footer a{color:var(--muted)}
+@media(max-width:700px){nav{display:none}.paid{grid-template-columns:1fr}.proof a{border-left:0;border-top:1px solid var(--line)}}
+</style></head>
 <body>
-<div class="i18n-switch" role="navigation" aria-label="Language"><span aria-current="true">English</span> | <a href="zh/" hreflang="zh-CN" lang="zh-CN">简体中文</a> | <a href="ja/" hreflang="ja" lang="ja">日本語</a> | <a href="ko/" hreflang="ko" lang="ko">한국어</a></div>
-<div class="wrap">
-<nav aria-label="Primary">
-  <a class="brand" href="./">token-visualizer</a>
-  <ul>
-    <li><a href="#how">How it works</a></li>
-    <li><a href="#examples">Examples</a></li>
-    <li><a href="#install">Install</a></li>
-    <li><a href="https://gitlab.com/mattbusel/Token-Visualizer">GitHub</a></li>
-  </ul>
-</nav>
-</div>
-
-<main>
-<header class="wrap">
-  <h1>Token Visualizer</h1>
-  <div class="chips" aria-label="The sentence 'In order to help you, due to the fact' split into GPT-4 tokens"><span>In</span><span> order</span><span> to</span><span> help</span><span> you</span><span>,</span><span> due</span><span> to</span><span> the</span><span> fact</span></div>
-  <p class="lede">A free LLM token counter. See how GPT-4 or GPT-4o chops your prompt into tokens, which lines cost the most, and which wordy phrases to cut. The savings are measured by running the shorter text through the same tokenizer, not guessed.</p>
-  <div class="cta">
-    <a class="btn go" href="https://gitlab.com/mattbusel/Token-Visualizer/-/releases/permalink/latest/downloads/token-visualizer-windows-x86_64.exe">Download for Windows (.exe)</a>
-    <a class="btn" href="#install">macOS and Linux</a>
-  </div>
-  <p class="small">Free, MIT licensed, works offline. Unsigned: if Windows SmartScreen asks, click <b>More info</b>, then <b>Run anyway</b>.</p>
-  <figure style="margin-top:26px">
-    <img src="assets/demo.gif" width="900" height="775" alt="A real terminal session: token-visualizer analyzes a 5-line support prompt with the GPT-4o tokenizer, shows each token as a colored chip, and measures 70 to 61 tokens after the suggested cuts.">
-    <figcaption>A real run on a 5-line support-bot prompt with the GPT-4o tokenizer: 70 tokens, 61 after the suggested cuts.</figcaption>
-  </figure>
-</header>
-
-<section id="how" aria-labelledby="how-h">
-<div class="wrap">
-  <h2 id="how-h">How it works</h2>
-  <figure>
-    <img src="assets/how-it-works.svg" width="1200" height="1180" loading="lazy" alt="Diagram from a real run with the GPT-4o tokenizer. Step 1: a line of the prompt is cut into 16 numbered tokens. Step 2: each line is counted, 12, 16, 17, 18 and 7 tokens, 70 in total, about $0.0021. Step 3: wordy phrases are swapped for short ones and the text is tokenized again: 70 to 61 tokens, 13 percent shorter.">
-  </figure>
-  <div class="grid" style="margin-top:22px">
-    <div class="card"><h3>1. Cut</h3><p>The model's own tokenizer (<code>tiktoken</code>) splits each line into tokens, the numbered pieces a model reads and bills for.</p></div>
-    <div class="card"><h3>2. Count</h3><p>Every line gets a token count, green under 25, yellow 25 to 50, red over 50, and the prompt gets a total and a rough cost.</p></div>
-    <div class="card"><h3>3. Measure</h3><p>It swaps wordy phrases for short ones, squeezes extra whitespace, tokenizes the new text again and reports the real difference.</p></div>
-  </div>
-</div>
+<header class="top"><div class="wrap"><a class="brand" href="./"><i></i>Token Visualizer</a><nav><a href="#done">Already done</a><a href="#next">Where this goes</a><a href="https://github.com/Mattbusel/Token-Visualizer">GitHub</a></nav></div></header>
+<main class="wrap">
+<section class="hero">
+<div class="kicker">token-visualizer · see what every line costs</div>
+<h1>See what every token costs you.</h1>
+<p class="lede">Prompts grow one helpful sentence at a time, and every one is billed on every call. Token Visualizer counts with OpenAI's real tokenizers, shows which lines cost the most, applies fixes and measures what they saved, and fails CI when a prompt goes over budget.</p>
+<div class="install" role="group" aria-label="Install"><div class="tabs"><button class="on" data-cmd="pipx install git+https://github.com/Mattbusel/Token-Visualizer.git">pipx</button><button class="" data-cmd="echo &quot;In order to help you, due to the fact that you asked.&quot; | token-visualizer">Run</button></div>
+<div class="line"><code id="cmd">pipx install git+https://github.com/Mattbusel/Token-Visualizer.git</code><button class="copy" id="copy" aria-label="Copy install command">Copy</button></div>
+<div class="then"><a href='https://gpt-token-counter.vercel.app'>Browser version</a> · <a href='https://gitlab.com/mattbusel/Token-Visualizer/-/releases/permalink/latest/downloads/token-visualizer-windows-x86_64.exe'>Windows .exe</a></div></div>
+<div class="proof"><a href="https://github.com/Mattbusel/Token-Visualizer"><b>14 → 8</b><span>tokens on the demo sentence, measured, not estimated</span></a><a href="https://github.com/Mattbusel/Token-Visualizer"><b>70 → 61</b><span>tokens on a real support prompt</span></a><a href="https://github.com/Mattbusel/Token-Visualizer"><b>Real</b><span>OpenAI tokenizers, not a character estimate</span></a><a href="https://github.com/Mattbusel/Token-Visualizer/stargazers"><b>11</b><span>GitHub stars</span></a></div>
+<div class="ctas"><a class="btn primary" href="https://gpt-token-counter.vercel.app">Try it in the browser</a><a class="btn" href="https://github.com/Mattbusel/Token-Visualizer">Star on GitHub</a><a class="btn" href="https://github.com/Mattbusel/Token-Visualizer/blob/main/docs/REFERENCE.md">Reference</a></div>
 </section>
+<section class="band manifesto"><p>A prompt is a recurring bill.<br><em>Edit it like one.</em></p><p class="small">Every line in a system prompt is paid for on every call, forever. Seeing which lines cost the most is the first cut.</p></section>
+<section class="band" id="done"><h2>Already done.</h2><div class="cards"><div><div class="n">Measure</div><h3>Cut a support prompt from 70 to 61 tokens.</h3><p>With measured savings for each fix.</p></div><div><div class="n">Accuracy</div><h3>Real tokenizers.</h3><p>Counts come from OpenAI's tokenizers, not a rule of thumb.</p></div><div><div class="n">Gate</div><h3>Prompt budgets in CI.</h3><p>A prompt that grows past its budget fails the build.</p></div></div></section>
 
-<section id="examples" aria-labelledby="ex-h">
-<div class="wrap">
-  <h2 id="ex-h">Examples</h2>
-  <p>Real output from version 0.3.1.</p>
-  <h3>One wordy sentence</h3>
-<pre><code>$ echo "In order to help you, due to the fact that you asked." | token-visualizer
-  Total tokens: 14
-  ...
-  Applying the phrase and whitespace fixes: 14 → 8 tokens (-6, 43%)</code></pre>
-  <h3>Exact token boundaries</h3>
-<pre><code>TOKEN BREAKDOWN:
-  [0:In] [1: order] [2: to] [3: help] [4: you] [5:,] [6: due] [7: to] [8: the]
-  [9: fact] [10: that] [11: you] [12: asked] [13:.\n]</code></pre>
-  <p class="small">Most tokens carry the space in front of the word, so <code> order</code> and <code>order</code> are different tokens.</p>
-  <h3>A 5-line support prompt</h3>
-<pre><code>$ token-visualizer examples/support-prompt.txt -m gpt-4o
-  Verbose phrases found:
-     'in order to' → 'to'
-     'due to the fact that' → 'because'
-     'in the event that' → 'if'
-MEASURED SAVINGS
-  Applying the phrase and whitespace fixes: 70 → 61 tokens (-9, 13%)</code></pre>
-</div>
-</section>
-
-<section id="install" aria-labelledby="in-h">
-<div class="wrap">
-  <h2 id="in-h">Install</h2>
-  <div class="tablewrap"><table>
-    <tr><th>Platform</th><th>How</th></tr>
-    <tr><td>Windows</td><td><a href="https://gitlab.com/mattbusel/Token-Visualizer/-/releases/permalink/latest/downloads/token-visualizer-windows-x86_64.exe">Download the .exe</a>, double-click it, paste your prompt</td></tr>
-    <tr><td>Windows (Scoop)</td><td><code>scoop bucket add mattbusel https://gitlab.com/mattbusel/scoop-bucket; scoop install mattbusel/token-visualizer</code></td></tr>
-    <tr><td>macOS, Linux (Homebrew)</td><td><code>brew install mattbusel/tap/token-visualizer</code></td></tr>
-    <tr><td>macOS, Linux (script)</td><td><code>curl -fsSL https://gitlab.com/mattbusel/Token-Visualizer/-/raw/main/install.sh | sh</code></td></tr>
-    <tr><td>Any OS with Python 3.8+</td><td><code>pipx install git+https://gitlab.com/mattbusel/Token-Visualizer</code></td></tr>
-  </table></div>
-  <h3 style="margin-top:26px">Use it in 3 steps</h3>
-  <ol class="steps">
-    <li><b>Get it</b> with any line above.</li>
-    <li><b>Run it on your prompt:</b> <code>token-visualizer prompt.txt -m gpt-4o</code>, or double-click the .exe and paste (end with Ctrl+Z, then Enter).</li>
-    <li><b>Cut what it flags</b> and run it again to see the new count.</li>
-  </ol>
-  <p class="small">Claude has no public tokenizer, so <code>claude-3-sonnet</code> falls back to whitespace splitting and says so. For Llama and other open models, pass a Hugging Face model ID (from source, with <code>transformers</code>). Full options: <a href="https://gitlab.com/mattbusel/Token-Visualizer/-/blob/main/docs/REFERENCE.md">reference</a>.</p>
-</div>
-</section>
+<section class="band" id="next"><h2>Where this goes.</h2><ul class="plain"><li><b>Prompt cost as a code-review signal.</b> Built so a pull request shows what a prompt change will cost at scale.</li></ul></section>
 </main>
-
-<footer>
-<div class="wrap">Token Visualizer is MIT licensed. Built by <a href="https://gitlab.com/mattbusel">Matthew Busel</a>. <a href="https://gitlab.com/mattbusel/Token-Visualizer">Source on GitHub</a> · <a href="https://gitlab.com/mattbusel/Token-Visualizer/-/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://tensorust.com/">Hire the author</a></div>
-</footer>
-</body>
-</html>
+<footer><div class="wrap">Token Visualizer is open source (MIT) and built by <a href="https://tensorust.com">Tensorust LLC</a>. Numbers above were read from their linked public sources on Dec 16 2026. <a href="https://github.com/Mattbusel/Token-Visualizer">Source</a> · <a href="zh/">ZH</a> <a href="ja/">JA</a> <a href="ko/">KO</a></div></footer>
+<script>
+const T=document.querySelectorAll('.tabs button'),C=document.getElementById('cmd');T.forEach(b=>b.onclick=()=>{T.forEach(x=>x.classList.remove('on'));b.classList.add('on');C.textContent=b.dataset.cmd});
+document.getElementById('copy').onclick=async e=>{try{await navigator.clipboard.writeText(C.textContent);e.target.textContent='Copied'}catch(_){e.target.textContent='Select + copy'}setTimeout(()=>e.target.textContent='Copy',1600)};
+</script>
+</body></html>
